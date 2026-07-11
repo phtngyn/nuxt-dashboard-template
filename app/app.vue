@@ -1,7 +1,7 @@
 <template>
-  <div>
-    <UApp>
+  <UApp>
+    <NuxtLayout>
       <NuxtPage />
-    </UApp>
-  </div>
+    </NuxtLayout>
+  </UApp>
 </template>

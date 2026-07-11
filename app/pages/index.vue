@@ -1,10 +1,9 @@
 <script setup lang="ts">
-const { x, y } = useMouse()
+definePageMeta({
+  title: 'Overview',
+})
 </script>
 
 <template>
-  <div class="p-4">
-    <div>pos: {{ x }}, {{ y }}</div>
-    <UButton>Hello</UButton>
-  </div>
+  <div>hello</div>
 </template>
