@@ -24,18 +24,19 @@ export default defineAppConfig({
         },
       },
     },
-    breadcrumb: {
+
+    table: {
       slots: {
-        link: 'text-xs',
-        linkLeadingIcon: 'size-4',
-        separatorIcon: 'size-4',
+        root: 'overflow-x-auto',
+        base: 'w-full text-left',
+        thead: 'bg-elevated/30',
+        tbody: 'divide-y divide-default/70 [&>tr]:transition-colors [&>tr]:hover:bg-elevated/40',
+        th: 'px-4 py-2.5 text-xs font-medium text-dimmed first:pl-5 last:pr-5',
+        td: 'px-4 py-3 text-xs first:pl-5 last:pr-5',
+        separator: 'bg-border',
       },
     },
-    card: {
-      slots: {
-        root: 'shadow-xs',
-      },
-    },
+
     navigationMenu: {
       slots: {
         linkLeadingIcon: 'size-4',

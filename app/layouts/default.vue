@@ -6,23 +6,19 @@ const route = useRoute()
 const searchOpen = shallowRef(false)
 const activeWorkspace = shallowRef('Acme, Inc.')
 
-function openSearch() {
-  searchOpen.value = true
-}
-
 const workspaces = [
-  { label: 'Acme, Inc.', description: 'Business workspace', icon: 'i-lucide-building-2' },
-  { label: 'Side project', description: 'Personal workspace', icon: 'i-lucide-shapes' },
+  { label: 'Acme, Inc.', description: 'Pro plan', initials: 'A' },
+  { label: 'Northstar Labs', description: 'Hobby plan', initials: 'N' },
 ]
 
 const activeWorkspaceDetails = computed(() => (
   workspaces.find(workspace => workspace.label === activeWorkspace.value) ?? workspaces[0]!
 ))
 
-const navigations = [[
+const workspaceNavigation: NavigationMenuItem[] = [
   {
     label: 'Workspace',
-    type: 'label' as const,
+    type: 'label',
   },
   {
     label: 'Overview',
@@ -47,7 +43,7 @@ const navigations = [[
   },
   {
     label: 'Manage',
-    type: 'label' as const,
+    type: 'label',
   },
   {
     label: 'Products',
@@ -59,45 +55,30 @@ const navigations = [[
     icon: 'i-lucide-megaphone',
     to: '/campaigns',
   },
-], [
+]
+
+const utilityNavigation: NavigationMenuItem[] = [
   {
     label: 'Settings',
-    icon: 'i-lucide-settings-2',
+    icon: 'i-lucide-settings',
     to: '/settings',
   },
   {
-    label: 'Help & support',
+    label: 'Help',
     icon: 'i-lucide-circle-help',
     to: '/help',
   },
-]] satisfies NavigationMenuItem[][]
+]
 
 const currentPageTitle = computed(() => route.meta.title?.toString() || 'Dashboard')
 
 useHead({
-  title: () => `${currentPageTitle.value} · Acme`,
+  title: () => `${currentPageTitle.value} - Acme`,
 })
-
-const workspaceItems = computed(() => [
-  workspaces.map(workspace => ({
-    ...workspace,
-    onSelect: () => {
-      activeWorkspace.value = workspace.label
-    },
-    trailingIcon: activeWorkspace.value === workspace.label ? 'i-lucide-check' : undefined,
-  })),
-  [
-    { label: 'Workspace settings', icon: 'i-lucide-settings-2', to: '/settings' },
-    { label: 'Create workspace', icon: 'i-lucide-plus' },
-  ],
-])
 
 const accountItems = [
   [
-    { label: 'Maya Chen', type: 'label' as const },
-  ],
-  [
-    { label: 'Profile', icon: 'i-lucide-user-round', to: '/settings/profile' },
+    { label: 'Account settings', icon: 'i-lucide-user-round', to: '/settings/profile' },
     { label: 'Billing', icon: 'i-lucide-credit-card', to: '/settings/billing' },
     { label: 'Keyboard shortcuts', icon: 'i-lucide-keyboard', kbds: ['?'] },
   ],
@@ -128,7 +109,7 @@ const notificationItems = [
     },
   ],
   [
-    { label: 'View all notifications', icon: 'i-lucide-arrow-right', to: '/notifications' },
+    { label: 'View all notifications', icon: 'i-lucide-arrow-up-right', to: '/notifications' },
   ],
 ]
 
@@ -140,13 +121,15 @@ const createItems = [
   ],
 ]
 
-const searchableNavigation = [...navigations[0]!, ...navigations[1]!]
-  .filter(item => !('type' in item) || item.type !== 'label')
+const searchableNavigation = [
+  ...workspaceNavigation,
+  ...utilityNavigation,
+].filter(item => item.type !== 'label')
 
 const searchGroups = computed(() => [
   {
     id: 'navigation',
-    label: 'Navigate',
+    label: 'Pages',
     items: searchableNavigation.map(item => ({
       label: item.label,
       icon: item.icon,
@@ -170,6 +153,10 @@ const searchGroups = computed(() => [
   },
 ])
 
+function openSearch() {
+  searchOpen.value = true
+}
+
 defineShortcuts({
   meta_k: openSearch,
 })
@@ -183,74 +170,53 @@ defineShortcuts({
       resizable
       :default-size="17"
       :min-size="14"
-      :max-size="22"
-      class="bg-elevated/30"
+      :max-size="20"
       :ui="{
         footer: 'border-t border-default',
       }"
     >
       <template #header="{ collapsed }">
-        <UDropdownMenu
-          :items="workspaceItems"
-          :content="{
-            align: 'start',
-            side: collapsed ? 'right' : 'bottom',
-            sideOffset: 8,
-          }"
-          :ui="{ content: 'w-64' }"
+        <UButton
+          color="neutral"
+          variant="ghost"
+          :square="collapsed"
+          class="group w-full rounded-md px-1.5"
+          :class="collapsed ? 'justify-center' : 'justify-start'"
+          aria-label="Switch workspace"
         >
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :square="collapsed"
-            class="w-full px-1.5"
-            :class="collapsed ? 'justify-center' : 'justify-start'"
-          >
-            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inverted text-inverted shadow-xs">
-              <UIcon name="i-lucide-command" class="size-4.5" />
-            </span>
+          <UIcon name="i-lucide-stone" class="size-5" />
 
-            <span v-if="!collapsed" class="min-w-0 flex-1 text-left">
-              <span class="block truncate text-sm font-semibold text-highlighted">
-                {{ activeWorkspace }}
-              </span>
-              <span class="block truncate text-xs font-normal text-muted">
-                {{ activeWorkspaceDetails.description }}
-              </span>
+          <span v-if="!collapsed" class="min-w-0 flex-1 text-left">
+            <span class="block truncate text-sm font-medium text-highlighted">
+              Acme, Inc.
             </span>
-
-            <UIcon
-              v-if="!collapsed"
-              name="i-lucide-chevrons-up-down"
-              class="size-4 shrink-0 text-dimmed"
-            />
-          </UButton>
-        </UDropdownMenu>
+          </span>
+        </UButton>
       </template>
 
       <template #default="{ collapsed }">
         <UDashboardSearchButton
           :collapsed="collapsed"
           label="Search"
-          class="mb-3"
           @click="openSearch"
         />
 
         <UNavigationMenu
           :collapsed="collapsed"
-          :items="navigations[0]"
+          :items="workspaceNavigation"
           orientation="vertical"
           tooltip
           popover
         />
 
-        <UNavigationMenu
-          :collapsed="collapsed"
-          :items="navigations[1]"
-          orientation="vertical"
-          tooltip
-          class="mt-auto"
-        />
+        <div class="mt-auto space-y-3 pt-6">
+          <UNavigationMenu
+            :collapsed="collapsed"
+            :items="utilityNavigation"
+            orientation="vertical"
+            tooltip
+          />
+        </div>
       </template>
 
       <template #footer="{ collapsed }">
@@ -267,41 +233,49 @@ defineShortcuts({
             color="neutral"
             variant="ghost"
             :square="collapsed"
-            class="w-full px-1.5"
+            class="group w-full rounded-md px-1.5"
             :class="collapsed ? 'justify-center' : 'justify-start'"
           >
-            <UAvatar alt="Maya Chen" size="sm" />
+            <UAvatar alt="Maya Chen" size="sm" class="ring-1 ring-default" />
 
             <span v-if="!collapsed" class="min-w-0 flex-1 text-left">
-              <span class="block truncate text-sm font-medium text-highlighted">Maya Chen</span>
-              <span class="block truncate text-xs font-normal text-muted">maya@acme.com</span>
+              <span class="block truncate text-xs font-medium text-highlighted">Maya Chen</span>
+              <span class="block truncate text-xs font-normal text-dimmed">
+                {{ activeWorkspaceDetails.description }}
+              </span>
             </span>
 
             <UIcon
               v-if="!collapsed"
-              name="i-lucide-chevrons-up-down"
-              class="size-4 shrink-0 text-dimmed"
+              name="i-lucide-ellipsis"
+              class="size-4 shrink-0 text-dimmed transition-colors group-hover:text-muted"
             />
           </UButton>
         </UDropdownMenu>
       </template>
     </UDashboardSidebar>
 
-    <UDashboardPanel id="main" :ui="{ body: 'p-0' }">
+    <UDashboardPanel id="main" :ui="{ body: 'bg-default' }">
       <template #header>
-        <UDashboardNavbar>
+        <UDashboardNavbar
+          :toggle="{ color: 'neutral', variant: 'ghost', class: 'lg:hidden' }"
+        >
           <template #left>
             <UDashboardSidebarCollapse class="hidden lg:flex" />
 
-            <span class="hidden h-4 w-px bg-border lg:block" />
+            <span class="hidden h-4 w-px bg-border lg:block mr-1" />
 
-            <span class="ml-1 truncate text-sm font-medium text-highlighted">
-              {{ currentPageTitle }}
-            </span>
+            <div class="flex min-w-0 items-center gap-1.5 text-sm">
+              <span class="hidden truncate text-muted sm:block">{{ activeWorkspace }}</span>
+              <UIcon name="i-lucide-chevron-right" class="hidden size-3.5 shrink-0 text-dimmed sm:block" />
+              <span class="truncate font-medium text-highlighted">
+                {{ currentPageTitle }}
+              </span>
+            </div>
           </template>
 
           <template #right>
-            <UTooltip text="Search" :kbds="['meta', 'K']">
+            <UTooltip text="Search" class="sm:hidden">
               <UButton
                 color="neutral"
                 variant="ghost"
@@ -317,7 +291,7 @@ defineShortcuts({
               :ui="{ content: 'w-80' }"
             >
               <UTooltip text="Notifications">
-                <UChip color="error" inset>
+                <UChip color="error" inset size="2xs">
                   <UButton
                     color="neutral"
                     variant="ghost"
@@ -328,7 +302,7 @@ defineShortcuts({
               </UTooltip>
             </UDropdownMenu>
 
-            <UColorModeButton />
+            <UColorModeButton color="neutral" variant="ghost" />
 
             <UDropdownMenu
               :items="createItems"
@@ -337,7 +311,7 @@ defineShortcuts({
               <UButton
                 label="Create"
                 icon="i-lucide-plus"
-                trailing-icon="i-lucide-chevron-down"
+                color="neutral"
                 class="hidden sm:flex"
               />
             </UDropdownMenu>
